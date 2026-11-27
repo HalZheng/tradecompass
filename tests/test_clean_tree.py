@@ -44,7 +44,9 @@ def text_files() -> list[Path]:
         and path.suffix in TEXT_SUFFIXES
         and path.name != "test_clean_tree.py"
         and ".pytest_cache" not in path.parts
+        and ".ruff_cache" not in path.parts
         and "__pycache__" not in path.parts
+        and ".git" not in path.parts
     ]
 
 

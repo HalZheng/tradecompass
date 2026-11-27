@@ -1,8 +1,8 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-11-27T21:32:16+08:00",
+  "generated_at": "2026-11-27T21:34:11+08:00",
   "root": "tradecompass-public",
-  "note": "Allowlist clean release tree; manifest excludes itself and transient caches.",
+  "note": "Allowlist clean release tree; manifest excludes itself, .git and transient caches.",
   "files": [
     {
       "path": ".gitignore",
@@ -36,13 +36,13 @@
     },
     {
       "path": "docs/HANDOFF-PROMPT.md",
-      "bytes": 2770,
-      "sha256": "7498385e2517280cded805cc7e19e755b7e41fccb9b0204a45dcac38d2a078e6"
+      "bytes": 2759,
+      "sha256": "ec928898305e5dc9f47958889e0557f786dd366d43ff43801654b8b1c88c53c8"
     },
     {
       "path": "docs/HANDOFF.md",
-      "bytes": 4820,
-      "sha256": "3d7e1577e0faf808f47c056bf7a5ec8946cbe05733e570d70c97dd963646317e"
+      "bytes": 4837,
+      "sha256": "b35a6012fb2176c3b468da3010d67e0aaca46cdd610acedb40a1ae81a2b56ccf"
     },
     {
       "path": "docs/MULTI-ASSET-RESEARCH-ROADMAP.md",
@@ -166,8 +166,8 @@
     },
     {
       "path": "tests/test_clean_tree.py",
-      "bytes": 5574,
-      "sha256": "895208bb8a74927ce0fb816f31a668ce6ba5f5846eb779d615121fa02dd0e01b"
+      "bytes": 5655,
+      "sha256": "77bcf613fecd51416773dd95b0b25c994604ffa4fce9da6572c23b597ef8943c"
     },
     {
       "path": "tests/test_cli_stage2.py",

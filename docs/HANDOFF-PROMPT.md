@@ -8,7 +8,7 @@
 背景：
 - 仓库地址：https://github.com/HalZheng/tradecompass
 - 工作分支：clean-main
-- 干净 root commit：ROOT_COMMIT_PLACEHOLDER
+- 干净 root commit：a6029addbd320c5b3420a87a8dcace4f9d6bbf9a
 - 该分支是 allowlist 生成的干净公开工具树，策略闭源、工具开源；禁止引入策略规则源码、信号实现、策略参数、阈值、私有数据、真实持仓、券商对账单、提醒代码或 .workbuddy/ 目录。
 - 旧 main 分支仍在远端且含旧历史，不要合并到 clean-main，也不要把含旧历史的仓库直接设为 public。
 
@@ -38,5 +38,5 @@
 
 - 如果新电脑使用 macOS/Linux，把 `.venv/Scripts/python` 改为 `.venv/bin/python`。
 - 如果只想先检查，不运行可选依赖，可先安装 `.[dev]`，跳过 PDF 冒烟。
-- `ROOT_COMMIT_PLACEHOLDER` 应在推送前替换为实际 clean root commit；clone 后可用 `git rev-list --max-parents=0 HEAD` 核对。
+- 上面的 clean root commit 已写入实际值；clone 后可用 `git rev-list --max-parents=0 HEAD` 核对。
 - 不要把本地 HMAC 密钥、真实目标表或私有研究文件上传到公开仓库。

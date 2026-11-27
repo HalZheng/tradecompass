@@ -3,7 +3,7 @@
 - 交接日期：2026-11-27
 - 仓库地址：`https://github.com/HalZheng/tradecompass`
 - 干净分支：`clean-main`
-- 干净 root commit：`ROOT_COMMIT_PLACEHOLDER`
+- 干净 root commit：`a6029addbd320c5b3420a87a8dcace4f9d6bbf9a`
 - 状态：Stage 4，结果封条与延迟公开工作流已完成。
 
 ## 1. 重要边界
