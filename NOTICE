@@ -1,0 +1,15 @@
+TradeCompass Open ETF Backtest Tool
+Copyright (c) 2026 HalZheng
+
+This clean release tree contains only the general-purpose open-source tool,
+its documentation, license files, interface contract, minimal scaffold and
+synthetic-data verification tests.
+
+Strategy rules, strategy parameters, signal implementations, private research
+data, account holdings, reminders and private-repository imports are excluded
+from this tree. They belong to a separate private project and are not required
+to build, test or run this tool.
+
+Third-party dependencies remain under their own licenses; see
+THIRD_PARTY_LICENSES.md. The authoritative license for this repository's own
+code is LICENSE (MIT).

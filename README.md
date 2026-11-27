@@ -1,0 +1,52 @@
+# TradeCompass Open ETF Backtest Tool
+
+A clean, MIT-licensed scaffold for a reproducible China-listed ETF daily backtest tool.
+
+Status: **Stage 4 clean release tree**. The shared-cash engine, hand-calculated regressions, `freeze-data / run / verify` CLI, official announcement checks, in-life share conversion position adjustments, local PDF/HTML announcement candidate extraction and HMAC result sealing / delayed public-release preparation are implemented. Cross-border ETF alignment and automatic announcement discovery are still later stages. This repository contains no strategy rules, strategy parameters, private data, reminders, broker integrations or AI decision code.
+
+## Intended workflow
+
+1. Freeze public daily market data and corporate actions into a manifest.
+2. An external strategy program writes a plain `targets.csv`.
+3. The tool executes target weights against a shared cash account at the next available session open.
+4. The tool writes `fills.csv`, equity, metrics, position adjustments and a result manifest.
+5. A verifier recomputes the result from the frozen bundle.
+6. A local HMAC seal and delayed-release policy control what may be published.
+
+See:
+
+- `docs/DECISION.md` — open tool / closed strategy boundary
+- `docs/interface.md` — CSV and JSON data contract
+- `docs/SPEC-OPEN-ETF-ENGINE-v0.1.md` — implementation specification
+- `docs/PUBLISHING.md` — clean release procedure
+- `docs/MULTI-ASSET-RESEARCH-ROADMAP.md` — non-breaking research extension boundary
+- `docs/STAGE1-BUNDLE-FORMAT.md` — frozen input/output bundle layout
+- `docs/STAGE2-CLI.md` — freeze/run/verify commands and source policy
+- `docs/STAGE3-CORPORATE-ACTIONS.md` — official announcement event checks
+- `docs/STAGE3B-IN-LIFE-CONVERSION.md` — in-life conversion position adjustments
+- `docs/STAGE3C-ANNOUNCEMENT-PARSER.md` — local PDF/HTML announcement structuring
+- `docs/STAGE4-RESULT-SEAL.md` — result sealing and delayed public release
+- `docs/HANDOFF.md` — repository and branch handoff notes
+- `docs/HANDOFF-PROMPT.md` — paste-ready prompt for continuing on another computer
+
+## Commands
+
+```text
+tradecompass freeze-data --symbols 510300,518880 --start YYYY-MM-DD --end YYYY-MM-DD --out bundle/
+tradecompass run --data-manifest bundle/data_manifest.json --targets targets.csv --out results/
+tradecompass verify --bundle bundle/ --results results/
+tradecompass parse-announcements --input local.pdf --out candidates/ --source-name "..." --source-url "..."
+tradecompass seal-results --results results/ --key-file local.key --key-id KEY-ID
+tradecompass verify-seal --results results/ --key-file local.key
+tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
+```
+
+`freeze-data` is the only command that may access the network; all other commands are offline. `verify` checks current result hashes and recomputes outputs from the frozen bundle and the copied `targets.csv`. `parse-announcements` only produces candidates for manual review. `seal-results` uses a local key and never writes key material into the result seal; `prepare-public` only copies files allowed by the release policy.
+
+## Non-goals
+
+No account holdings, statement parsing, alert pushing, automatic order placement, minute-level matching, full-market stock selection, parameter optimization, LLM decisions, or paid market-data requirement.
+
+## License
+
+MIT. See `LICENSE`, `NOTICE` and `THIRD_PARTY_LICENSES.md`.

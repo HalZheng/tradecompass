@@ -1,0 +1,198 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-11-27T21:32:16+08:00",
+  "root": "tradecompass-public",
+  "note": "Allowlist clean release tree; manifest excludes itself and transient caches.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 200,
+      "sha256": "2eaaa86abcaca3ce6cc9fb100f1bd46fa2e98a4d12924de23989e9644e359a44"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1065,
+      "sha256": "ee09afbd6cc020fedf54c7ec5b69181ad2cc88df375d0b1377461501d5cc3aa9"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 683,
+      "sha256": "05fe0f92627f4ab8f3cf5c7cc9e33e5207937a0333b11e16ad8542d1034bed18"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3462,
+      "sha256": "3a69d179298162962b621d03928bb13473484066183b64df636fd0f45a3ba0d3"
+    },
+    {
+      "path": "THIRD_PARTY_LICENSES.md",
+      "bytes": 2279,
+      "sha256": "8331d34915e9b2663e7ce0b8a66e02e66d0fe39024497f9a3daa17c7229c7d49"
+    },
+    {
+      "path": "docs/DECISION.md",
+      "bytes": 8610,
+      "sha256": "03414238879ffe44723bd8e29456cc7818bc9368e8665f20b24411ea5a736c18"
+    },
+    {
+      "path": "docs/HANDOFF-PROMPT.md",
+      "bytes": 2770,
+      "sha256": "7498385e2517280cded805cc7e19e755b7e41fccb9b0204a45dcac38d2a078e6"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "bytes": 4820,
+      "sha256": "3d7e1577e0faf808f47c056bf7a5ec8946cbe05733e570d70c97dd963646317e"
+    },
+    {
+      "path": "docs/MULTI-ASSET-RESEARCH-ROADMAP.md",
+      "bytes": 6499,
+      "sha256": "3fb8e885c4936e4d77f513d3548fe2f4ebce870c6ea9845b828bd1c2a8aee6e0"
+    },
+    {
+      "path": "docs/PUBLISHING.md",
+      "bytes": 2095,
+      "sha256": "d87334162255bcc547c98a4f35ae1b3e8e7244de02c82900c9450ab0688d42a4"
+    },
+    {
+      "path": "docs/SPEC-OPEN-ETF-ENGINE-v0.1.md",
+      "bytes": 14244,
+      "sha256": "9e5b8606885c064f0c6373f0a0d8b02c64fa9201fc9428e05cc90d61fdb2ece5"
+    },
+    {
+      "path": "docs/STAGE1-BUNDLE-FORMAT.md",
+      "bytes": 5179,
+      "sha256": "13a15b00615982f8861c4fc9112552af6e2fd7100b8ba9fd582b6c22704da51a"
+    },
+    {
+      "path": "docs/STAGE2-CLI.md",
+      "bytes": 4829,
+      "sha256": "a4f2971d9b29aa8c9b0a2ffa13d9719af203765974165f5524fdce8aff72a170"
+    },
+    {
+      "path": "docs/STAGE3-CORPORATE-ACTIONS.md",
+      "bytes": 7112,
+      "sha256": "d5c2eb0a60547341ef502e7a6f92abba595bcf83020ef0ef824d8a81bfbcb251"
+    },
+    {
+      "path": "docs/STAGE3B-IN-LIFE-CONVERSION.md",
+      "bytes": 6041,
+      "sha256": "5b34bef2399f039a3de4360d231f87475f71d2815103007e26bc76df45c1319a"
+    },
+    {
+      "path": "docs/STAGE3C-ANNOUNCEMENT-PARSER.md",
+      "bytes": 5933,
+      "sha256": "fa57dbbbe61f6b4d0e08a44a661d564282eb76c5d4f659c2e8e711b72b740577"
+    },
+    {
+      "path": "docs/STAGE4-RESULT-SEAL.md",
+      "bytes": 5727,
+      "sha256": "482794c02934c7f61c8e9cd6db240bb990a0f2abfc725bc8ff58c2cbb149002e"
+    },
+    {
+      "path": "docs/dependency-audit.json",
+      "bytes": 2119,
+      "sha256": "df78b43f0cd10f0785dcca9d15e2312ab3f5d038c98292cc9a354041ab292d8d"
+    },
+    {
+      "path": "docs/interface.md",
+      "bytes": 13174,
+      "sha256": "cdf6de2d6b3b31c57f84e9c904fc4a4362588d76b1c72532e90a850c4834c65b"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 903,
+      "sha256": "c4db1d038ec0034cad856c3407183c6c07045b948e8c3eff89d74ef41858e74e"
+    },
+    {
+      "path": "src/tradecompass/__init__.py",
+      "bytes": 106,
+      "sha256": "e80eecb4be6e53389a07dec65bdf8ca9b0479874dc3923819181848e715a704f"
+    },
+    {
+      "path": "src/tradecompass/announcement_parser.py",
+      "bytes": 13174,
+      "sha256": "a6d240ba7aaeee5b14eef0be7b2ab4c55f92399cab67264bc0d72179eda7f3be"
+    },
+    {
+      "path": "src/tradecompass/cli.py",
+      "bytes": 9723,
+      "sha256": "a3d6b895103c02f1f6506f9afd0654b347996255acdc8904c37ea6234bc22360"
+    },
+    {
+      "path": "src/tradecompass/corporate_actions.py",
+      "bytes": 16295,
+      "sha256": "ea8906188701232a57f1933dee0134e96fb17272dc5e66895efc7bca9d733289"
+    },
+    {
+      "path": "src/tradecompass/data.py",
+      "bytes": 18971,
+      "sha256": "e6a7a58b5f902a67f9f3cc334ad655f2f9e449b49df241ec876be77bee0d6a66"
+    },
+    {
+      "path": "src/tradecompass/domain.py",
+      "bytes": 4662,
+      "sha256": "a90bdeee2f73a92565338854482cf595024b1bfea68a3edcdbb1c2bb47e7ae2c"
+    },
+    {
+      "path": "src/tradecompass/engine.py",
+      "bytes": 32019,
+      "sha256": "149139fa7ba090203986149329af3c4aa706a24d65cda6654f83378ce7fbde9c"
+    },
+    {
+      "path": "src/tradecompass/io.py",
+      "bytes": 1480,
+      "sha256": "c96b84c7d44c8d7643c61a05a9b6ef2561c47d40209f955c8d1bd3fa6788f502"
+    },
+    {
+      "path": "src/tradecompass/release.py",
+      "bytes": 8813,
+      "sha256": "23d171f52cea798213331f1aa67228292c3e30c59c517537b063d9521a87ef31"
+    },
+    {
+      "path": "src/tradecompass/report.py",
+      "bytes": 11098,
+      "sha256": "2c09b469de0aaf081a3093ffd10247fee07df726d92fb5e14da2f43cced4b919"
+    },
+    {
+      "path": "src/tradecompass/research_contracts.py",
+      "bytes": 2440,
+      "sha256": "89d806dbccd4dd4d4a55e734e88f31105eafd8ed830a7bb1d6499db8e764a72e"
+    },
+    {
+      "path": "tests/test_announcement_parser_stage3c.py",
+      "bytes": 3682,
+      "sha256": "383bc76bf86fa2b0058b0ec615fde878e4ed8118dd835a1ae982b65dda324763"
+    },
+    {
+      "path": "tests/test_clean_tree.py",
+      "bytes": 5574,
+      "sha256": "895208bb8a74927ce0fb816f31a668ce6ba5f5846eb779d615121fa02dd0e01b"
+    },
+    {
+      "path": "tests/test_cli_stage2.py",
+      "bytes": 3894,
+      "sha256": "c2e1bb4ddb9ac3c378f4fb047fc16f2b81d632aaeb8043b4dc6fb53009e513e0"
+    },
+    {
+      "path": "tests/test_corporate_actions_stage3.py",
+      "bytes": 4919,
+      "sha256": "bd048e46096c3a4f83a80605019b092bd545ad2e5722d07a52d9895b76ff8c2e"
+    },
+    {
+      "path": "tests/test_engine_stage1.py",
+      "bytes": 11050,
+      "sha256": "6e930159333ce6833aa8d58a6b756c72f2915c1159257fb11fcdce3922ae4a95"
+    },
+    {
+      "path": "tests/test_in_life_conversion_stage3b.py",
+      "bytes": 4881,
+      "sha256": "dd264b75e8b0655216259cf934c377a8479556bb91e3a64731cf79bd9fc0d3cc"
+    },
+    {
+      "path": "tests/test_release_stage4.py",
+      "bytes": 5778,
+      "sha256": "019b9f7fff22b502a8c09b3556cd1147649d7a915c94971f32765dbc57409512"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-11-27",
+  "scope": "clean allowlist release tree",
+  "metadata_source": "isolated Python 3.12 audit environment",
+  "note": "Declared dependency metadata only; upstream SPDX verification is still required before publication.",
+  "runtime": [
+    {
+      "package": "pandas",
+      "declared": ">=2,<3",
+      "observed_version": "2.3.3",
+      "license_metadata": "BSD 3-Clause License",
+      "spdx_expression": null,
+      "manual_review": "upstream SPDX"
+    },
+    {
+      "package": "numpy",
+      "declared": ">=1.26",
+      "observed_version": "2.5.5",
+      "license_metadata": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "spdx_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "manual_review": "none"
+    },
+    {
+      "package": "exchange-calendars",
+      "declared": ">=4.5",
+      "observed_version": "4.13.3",
+      "license_metadata": "Apache-2.0",
+      "spdx_expression": "Apache-2.0",
+      "manual_review": "none"
+    }
+  ],
+  "development": [
+    {
+      "package": "pytest",
+      "declared": ">=8",
+      "observed_version": "9.2.0",
+      "license_metadata": "MIT",
+      "spdx_expression": "MIT",
+      "manual_review": "none"
+    },
+    {
+      "package": "ruff",
+      "declared": ">=0.5",
+      "observed_version": "0.17.6",
+      "license_metadata": "MIT",
+      "spdx_expression": "MIT",
+      "manual_review": "none"
+    }
+  ],
+  "announcements_optional": [
+    {
+      "package": "pdfplumber",
+      "declared": ">=0.11,<1",
+      "observed_version": "0.11.11",
+      "license_metadata": "License :: OSI Approved :: MIT License",
+      "spdx_expression": "MIT",
+      "manual_review": "verify upstream SPDX"
+    },
+    {
+      "package": "pdfminer.six",
+      "declared": "transitive",
+      "observed_version": "20260107",
+      "license_metadata": "License-Expression: MIT",
+      "spdx_expression": "MIT",
+      "manual_review": "none"
+    }
+  ],
+  "gpl_family_metadata_signals": [],
+  "excluded_groups": ["tdx", "notification", "scheduler", "plotting", "legacy_pdf_statement_parsing", "gui", "legacy_data_wrappers"]
+}
