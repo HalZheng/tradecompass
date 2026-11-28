@@ -85,6 +85,7 @@ def test_required_files_exist() -> None:
         "docs/STAGE3C-ANNOUNCEMENT-PARSER.md",
         "docs/STAGE4-RESULT-SEAL.md",
         "docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md",
+        "docs/STAGE5B-ANNOUNCEMENT-DISCOVERY.md",
         "docs/HANDOFF.md",
         "docs/HANDOFF-PROMPT.md",
         "docs/PUBLISHING.md",
@@ -95,6 +96,7 @@ def test_required_files_exist() -> None:
         "src/tradecompass/corporate_actions.py",
         "src/tradecompass/announcement_parser.py",
         "src/tradecompass/announcement_sources.py",
+        "src/tradecompass/announcement_discovery.py",
         "src/tradecompass/release.py",
         "tests/test_engine_stage1.py",
         "tests/test_cli_stage2.py",
@@ -103,6 +105,7 @@ def test_required_files_exist() -> None:
         "tests/test_announcement_parser_stage3c.py",
         "tests/test_release_stage4.py",
         "tests/test_announcement_sources_stage5.py",
+        "tests/test_announcement_discovery_stage5b.py",
     ]
     missing = [name for name in required if not (ROOT / name).is_file()]
     assert not missing, missing

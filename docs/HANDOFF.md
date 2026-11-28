@@ -4,7 +4,7 @@
 - 仓库地址：`https://github.com/HalZheng/tradecompass`
 - 干净分支：`clean-main`
 - 干净 root commit：`a6029addbd320c5b3420a87a8dcace4f9d6bbf9a`
-- 状态：Stage 5，公告候选来源核验已完成；公告自动发现仍待做。
+- 状态：Stage 5b，公告索引发现与候选来源核验已完成；站点专用适配器仍待做。
 
 ## 1. 重要边界
 
@@ -46,6 +46,7 @@ Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 | Stage 3c | 本地 PDF/HTML/TXT 公告候选结构化，`parse-announcements` |
 | Stage 4 | HMAC-SHA256 结果封条、`verify-seal`、延迟公开/聚合披露 |
 | Stage 5 | 公告候选来源核验、可信 HTTPS 主机、可选远端哈希比对 |
+| Stage 5b | 公告索引发现、代码/关键词过滤、可选下载与来源哈希 |
 
 关键文档：
 
@@ -59,6 +60,7 @@ Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 - `docs/STAGE3C-ANNOUNCEMENT-PARSER.md`：本地公告解析
 - `docs/STAGE4-RESULT-SEAL.md`：结果封条与延迟公开
 - `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md`：公告候选来源核验
+- `docs/STAGE5B-ANNOUNCEMENT-DISCOVERY.md`：公告索引发现
 - `docs/PUBLISHING.md`：干净发布流程
 - `docs/RELEASE-MANIFEST.json`：当前发布树文件哈希清单
 - `docs/HANDOFF-PROMPT.md`：换机后可直接粘贴给助手的提示词
@@ -71,12 +73,13 @@ tradecompass run --data-manifest bundle/data_manifest.json --targets targets.csv
 tradecompass verify --bundle bundle/ --results results/
 tradecompass parse-announcements --input local.pdf --out candidates/ --source-name "..." --source-url "..."
 tradecompass verify-announcement-source --candidates candidates/announcement-candidates.json --source-dir candidates/ --trusted-host FUND_COMPANY_HOST --out candidates/source-verification.json
+tradecompass discover-announcements --index https://www.sse.com.cn/disclosure/index.html --symbol 510300 --out candidates/discovery.json
 tradecompass seal-results --results results/ --key-file local.key --key-id KEY-ID
 tradecompass verify-seal --results results/ --key-file local.key
 tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
 ```
 
-只有 `freeze-data` 与 `verify-announcement-source --fetch` 允许联网；后者只访问调用方信任的 HTTPS 主机，并做重定向、公网地址、内容类型与大小限制。其余命令离线。`parse-announcements` 只生成候选表，不自动写回回测输入；`verify-announcement-source` 只生成核验报告，不修改候选。`prepare-public` 只生成公开目录，不自动推送到网站或远端。
+`freeze-data` 允许联网；`verify-announcement-source --fetch` 与 `discover-announcements`（HTTPS 索引或 `--fetch`）也只通过可信 HTTPS 抓取器访问调用方信任的主机，并做重定向、公网地址、内容类型与大小限制；本地索引且不带 `--fetch` 时完全离线，其余命令离线。`parse-announcements` 只生成候选表，不自动写回回测输入；`discover-announcements` 只发现/下载链接，需再用 `verify-announcement-source` 核验；`verify-announcement-source` 只生成核验报告，不修改候选。`prepare-public` 只生成公开目录，不自动推送到网站或远端。
 
 ## 5. 验证基线
 
@@ -87,11 +90,11 @@ tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY
 .venv/Scripts/python -m ruff check src tests
 ```
 
-`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 45 passed、ruff 通过、发布清单 41 文件一致。
+`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 59 passed、ruff 通过、发布清单 44 文件一致。
 
 ## 6. 未完成事项
 
-- 公告自动发现（官方原文核验已在 Stage 5 完成）；
+- 公告自动发现：通用索引发现已完成（Stage 5b），站点专用适配器、分页遍历与搜索入口仍待做；
 - 513100 等跨境 ETF 的时差、汇率、净值/IOPV、折溢价可靠历史对齐；
 - 非对称公钥签名、密钥轮换/吊销、可信时间戳；
 - 多账户、盘中撮合、真实成交量参与率；

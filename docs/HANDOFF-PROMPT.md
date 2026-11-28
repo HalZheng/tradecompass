@@ -17,17 +17,18 @@
 2. 进入 tradecompass-public，检查 git status、git log -1、当前分支是否 clean-main。
 3. 阅读 docs/HANDOFF.md、docs/DECISION.md、docs/PUBLISHING.md、docs/SPEC-OPEN-ETF-ENGINE-v0.1.md、docs/RELEASE-MANIFEST.json。
 4. 建立 Python 3.12 虚拟环境，安装 .[dev,announcements]，复跑 pytest -q、ruff check src tests，并校验 docs/RELEASE-MANIFEST.json 与工作树文件哈希一致。
-5. 汇报当前 Stage 5 已完成内容、测试/静态检查结果、以及仓库中仍存在的未完成事项。
+5. 汇报当前 Stage 5b 已完成内容、测试/静态检查结果、以及仓库中仍存在的未完成事项。
 
 已完成边界：
 - Stage 1/2：共享现金引擎、目标表撮合、腾讯/东财数据冻结、XSHG 日历、run/verify 离线复算。
 - Stage 3a/3b/3c：公告事件核对、存续期折算持仓调整、本地 PDF/HTML 公告候选结构化。
 - Stage 4：HMAC-SHA256 结果封条、verify-seal、延迟公开/聚合披露。
 - Stage 5：公告候选来源核验，本地哈希 + 可信 HTTPS 主机 + 可选远端哈希比对。
-- PDF 解析为可选 [announcements] extra；结果封条不是非对称公钥签名；公告候选不自动写入回测输入；verify-announcement-source 只生成报告、不判断公告法律效力；prepare-public 不自动发布到云端。
+- Stage 5b：官方公告索引发现，本地/HTTPS 索引、代码/关键词过滤、可选下载并写来源哈希。
+- PDF 解析为可选 [announcements] extra；结果封条不是非对称公钥签名；公告候选不自动写入回测输入；discover-announcements 只发现/下载链接，verify-announcement-source 只生成报告、不判断公告法律效力；prepare-public 不自动发布到云端。
 
 后续候选任务，按优先级：
-1. 公告自动发现；官方原文核验已在 Stage 5 完成。
+1. 公告自动发现：通用索引发现已完成（Stage 5b），站点专用适配器、分页遍历与搜索入口仍待做。
 2. 513100 等跨境 ETF 的时差、汇率、净值/IOPV、折溢价历史对齐。
 3. 非对称公钥签名、密钥轮换/吊销、可信时间戳。
 4. 多账户、盘中撮合、真实成交量参与率。

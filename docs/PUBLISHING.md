@@ -9,7 +9,7 @@ This directory is an allowlist-generated clean release tree. It is **not** a cop
 Include only:
 
 - `LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `README.md`, `pyproject.toml`, `.gitignore`
-- `docs/DECISION.md`, `docs/interface.md`, `docs/SPEC-OPEN-ETF-ENGINE-v0.1.md`, `docs/MULTI-ASSET-RESEARCH-ROADMAP.md`, `docs/STAGE1-BUNDLE-FORMAT.md`, `docs/STAGE2-CLI.md`, `docs/STAGE3-CORPORATE-ACTIONS.md`, `docs/STAGE3B-IN-LIFE-CONVERSION.md`, `docs/STAGE3C-ANNOUNCEMENT-PARSER.md`, `docs/STAGE4-RESULT-SEAL.md`, `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md`, `docs/HANDOFF.md`, `docs/HANDOFF-PROMPT.md`, `docs/PUBLISHING.md`, `docs/dependency-audit.json`, `docs/RELEASE-MANIFEST.json`
+- `docs/DECISION.md`, `docs/interface.md`, `docs/SPEC-OPEN-ETF-ENGINE-v0.1.md`, `docs/MULTI-ASSET-RESEARCH-ROADMAP.md`, `docs/STAGE1-BUNDLE-FORMAT.md`, `docs/STAGE2-CLI.md`, `docs/STAGE3-CORPORATE-ACTIONS.md`, `docs/STAGE3B-IN-LIFE-CONVERSION.md`, `docs/STAGE3C-ANNOUNCEMENT-PARSER.md`, `docs/STAGE4-RESULT-SEAL.md`, `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md`, `docs/STAGE5B-ANNOUNCEMENT-DISCOVERY.md`, `docs/HANDOFF.md`, `docs/HANDOFF-PROMPT.md`, `docs/PUBLISHING.md`, `docs/dependency-audit.json`, `docs/RELEASE-MANIFEST.json`
 - `src/tradecompass/` minimal scaffold
 - `tests/` synthetic and static verification tests
 

@@ -90,7 +90,7 @@ tradecompass verify-announcement-source \
 
 ## 6. 明确未做
 
-- 公告自动发现、公告索引抓取、搜索 API 接入；
+- 站点专用公告发现、分页遍历、搜索 API 接入；通用索引发现由 Stage 5b 提供，见 `docs/STAGE5B-ANNOUNCEMENT-DISCOVERY.md`；
 - OCR、扫描件、图片型公告、验证码、加密 PDF；
 - 判断公告法律效力、真实性或投资含义；
 - 自动把候选写入 `corporate_actions.csv` 或回测 bundle；

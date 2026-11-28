@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from .announcement_discovery import DEFAULT_DELAY, DEFAULT_MAX_ITEMS, run_discovery
 from .announcement_parser import parse_announcement_file, write_candidate_outputs
 from .announcement_sources import (
     BUILTIN_TRUSTED_HOSTS,
@@ -92,6 +93,43 @@ def build_parser() -> argparse.ArgumentParser:
     verify_source.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     verify_source.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     verify_source.add_argument("--out", required=True, help="verification report JSON")
+
+    discover = subparsers.add_parser(
+        "discover-announcements",
+        help="discover announcement links from a local or trusted HTTPS index page",
+    )
+    discover.add_argument("--index", required=True, help="local HTML file or https index URL")
+    discover.add_argument(
+        "--base-url",
+        help="base URL for relative links; required when --index is a local file",
+    )
+    discover.add_argument("--symbol", required=True, help="6-digit ETF code")
+    discover.add_argument(
+        "--keyword",
+        action="append",
+        default=[],
+        help="additional title/URL keyword; repeatable",
+    )
+    discover.add_argument(
+        "--trusted-host",
+        action="append",
+        default=[],
+        help="additional trusted host suffix; repeatable",
+    )
+    discover.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
+    discover.add_argument(
+        "--fetch",
+        action="store_true",
+        help="download discovered links through the trusted HTTPS fetcher",
+    )
+    discover.add_argument(
+        "--source-dir",
+        help="download directory; required with --fetch",
+    )
+    discover.add_argument("--delay", type=float, default=DEFAULT_DELAY)
+    discover.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    discover.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    discover.add_argument("--out", required=True, help="discovery report JSON")
 
     seal = subparsers.add_parser("seal-results", help="seal a result directory")
     seal.add_argument("--results", required=True)
@@ -245,6 +283,37 @@ def _verify_announcement_source(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _discover_announcements(args: argparse.Namespace) -> dict[str, Any]:
+    if not args.symbol.isdigit() or len(args.symbol) != 6:
+        raise ValueError("--symbol must be a 6-digit ETF code")
+    if args.fetch and not args.source_dir:
+        raise ValueError("--source-dir is required with --fetch")
+    trusted_hosts = tuple(dict.fromkeys([*BUILTIN_TRUSTED_HOSTS, *args.trusted_host]))
+    report = run_discovery(
+        args.index,
+        base_url=args.base_url,
+        symbol=args.symbol,
+        keywords=tuple(args.keyword),
+        trusted_hosts=trusted_hosts,
+        max_items=args.max_items,
+        fetch=args.fetch,
+        source_dir=args.source_dir,
+        timeout=args.timeout,
+        max_bytes=args.max_bytes,
+        delay=args.delay,
+    )
+    write_json(args.out, report)
+    return {
+        "status": report["status"],
+        "command": "discover-announcements",
+        "discovered_count": report["discovered_count"],
+        "truncated": report["truncated"],
+        "fetch_enabled": report["fetch_enabled"],
+        "download_failures": report["download_failures"],
+        "out": str(Path(args.out)),
+    }
+
+
 def _seal_results(args: argparse.Namespace) -> dict[str, Any]:
     return seal_results(args.results, args.key_file, args.key_id)
 
@@ -270,6 +339,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             payload = _parse_announcements(args)
         elif args.command == "verify-announcement-source":
             payload = _verify_announcement_source(args)
+        elif args.command == "discover-announcements":
+            payload = _discover_announcements(args)
         elif args.command == "seal-results":
             payload = _seal_results(args)
         elif args.command == "verify-seal":
