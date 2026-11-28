@@ -1,10 +1,10 @@
 # TradeCompass 干净工具树交接
 
-- 交接日期：2026-11-27
+- 交接日期：2026-11-27（Stage 5 更新：2026-11-28）
 - 仓库地址：`https://github.com/HalZheng/tradecompass`
 - 干净分支：`clean-main`
 - 干净 root commit：`a6029addbd320c5b3420a87a8dcace4f9d6bbf9a`
-- 状态：Stage 4，结果封条与延迟公开工作流已完成。
+- 状态：Stage 5，公告候选来源核验已完成；公告自动发现仍待做。
 
 ## 1. 重要边界
 
@@ -31,7 +31,7 @@ python -m venv .venv
 
 - `[dev]`：pytest、ruff；
 - `[announcements]`：本地 PDF 公告文本抽取；HTML/TXT 解析不需要此 extra；
-- 核心 `freeze-data/run/verify/seal-results/verify-seal/prepare-public` 不依赖 PDF 包。
+- 核心 `freeze-data/run/verify/verify-announcement-source/seal-results/verify-seal/prepare-public` 不依赖 PDF 包。
 
 Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 
@@ -45,6 +45,7 @@ Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 | Stage 3b | 存续期折算自动调整持仓、`position-adjustments.csv` |
 | Stage 3c | 本地 PDF/HTML/TXT 公告候选结构化，`parse-announcements` |
 | Stage 4 | HMAC-SHA256 结果封条、`verify-seal`、延迟公开/聚合披露 |
+| Stage 5 | 公告候选来源核验、可信 HTTPS 主机、可选远端哈希比对 |
 
 关键文档：
 
@@ -57,6 +58,7 @@ Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 - `docs/STAGE3B-IN-LIFE-CONVERSION.md`：存续期折算持仓调整
 - `docs/STAGE3C-ANNOUNCEMENT-PARSER.md`：本地公告解析
 - `docs/STAGE4-RESULT-SEAL.md`：结果封条与延迟公开
+- `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md`：公告候选来源核验
 - `docs/PUBLISHING.md`：干净发布流程
 - `docs/RELEASE-MANIFEST.json`：当前发布树文件哈希清单
 - `docs/HANDOFF-PROMPT.md`：换机后可直接粘贴给助手的提示词
@@ -68,12 +70,13 @@ tradecompass freeze-data --symbols 510300,518880 --start YYYY-MM-DD --end YYYY-M
 tradecompass run --data-manifest bundle/data_manifest.json --targets targets.csv --out results/
 tradecompass verify --bundle bundle/ --results results/
 tradecompass parse-announcements --input local.pdf --out candidates/ --source-name "..." --source-url "..."
+tradecompass verify-announcement-source --candidates candidates/announcement-candidates.json --source-dir candidates/ --trusted-host FUND_COMPANY_HOST --out candidates/source-verification.json
 tradecompass seal-results --results results/ --key-file local.key --key-id KEY-ID
 tradecompass verify-seal --results results/ --key-file local.key
 tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
 ```
 
-只有 `freeze-data` 允许联网；其余命令离线。`parse-announcements` 只生成候选表，不自动写回回测输入。`prepare-public` 只生成公开目录，不自动推送到网站或远端。
+只有 `freeze-data` 与 `verify-announcement-source --fetch` 允许联网；后者只访问调用方信任的 HTTPS 主机，并做重定向、公网地址、内容类型与大小限制。其余命令离线。`parse-announcements` 只生成候选表，不自动写回回测输入；`verify-announcement-source` 只生成核验报告，不修改候选。`prepare-public` 只生成公开目录，不自动推送到网站或远端。
 
 ## 5. 验证基线
 
@@ -84,11 +87,11 @@ tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY
 .venv/Scripts/python -m ruff check src tests
 ```
 
-`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 26 passed、ruff 通过、发布清单 38 文件一致。
+`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 45 passed、ruff 通过、发布清单 41 文件一致。
 
 ## 6. 未完成事项
 
-- 公告自动发现与官方原文自动核验；
+- 公告自动发现（官方原文核验已在 Stage 5 完成）；
 - 513100 等跨境 ETF 的时差、汇率、净值/IOPV、折溢价可靠历史对齐；
 - 非对称公钥签名、密钥轮换/吊销、可信时间戳；
 - 多账户、盘中撮合、真实成交量参与率；
@@ -100,4 +103,5 @@ tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY
 - 不要从旧 `main` 合并历史到 `clean-main`；
 - 不要提交 `.workbuddy/`、临时输出、密钥文件、真实持仓或私有策略代码；
 - 不要把 `targets.csv` 在真样本外期自动公开；
-- 不要在结果不可靠时验证跨境折溢价过滤。
+- 不要在结果不可靠时验证跨境折溢价过滤；
+- 不要把 `verify-announcement-source` 的 `PASS` 当作公告真实性、法律效力或投资含义判断；它只证明文件与声明一致、来源主机在调用方信任列表内。

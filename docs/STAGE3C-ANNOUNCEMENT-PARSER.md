@@ -102,6 +102,7 @@ tradecompass parse-announcements \
 - 不自动修正缺字段，不把 `incomplete` 候选写入 `corporate_actions.csv`。
 - 不把解析置信度当作策略信号。
 - 不做跨境 ETF 对齐。
+- 候选的本地/远端来源核验由 Stage 5 单独提供，见 `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md`。
 
 ## 8. 合成与本地冒烟
 

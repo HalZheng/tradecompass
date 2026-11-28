@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-11-28T08:24:30+08:00",
+  "generated_at": "2026-11-28T10:04:36+08:00",
   "root": "tradecompass-public",
   "note": "Allowlist clean release tree; manifest excludes itself, .git and transient caches.",
   "files": [
@@ -21,8 +21,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3462,
-      "sha256": "3a69d179298162962b621d03928bb13473484066183b64df636fd0f45a3ba0d3"
+      "bytes": 4061,
+      "sha256": "4ffc1adb304ed343189f7dab65e1259bb9000cc23b4bafcd19ad2a0f8b0bc30c"
     },
     {
       "path": "THIRD_PARTY_LICENSES.md",
@@ -36,13 +36,13 @@
     },
     {
       "path": "docs/HANDOFF-PROMPT.md",
-      "bytes": 2759,
-      "sha256": "ec928898305e5dc9f47958889e0557f786dd366d43ff43801654b8b1c88c53c8"
+      "bytes": 2953,
+      "sha256": "146be4dd5f3af08386a6fad3bc6de4b4097360ca7372edc145f96b75dcfcfbfa"
     },
     {
       "path": "docs/HANDOFF.md",
-      "bytes": 4837,
-      "sha256": "b35a6012fb2176c3b468da3010d67e0aaca46cdd610acedb40a1ae81a2b56ccf"
+      "bytes": 5708,
+      "sha256": "efe2f0e89af79f2799854b71041bfcc1ae3ec8df3c828d6470cc4d9cdd13142d"
     },
     {
       "path": "docs/MULTI-ASSET-RESEARCH-ROADMAP.md",
@@ -51,8 +51,8 @@
     },
     {
       "path": "docs/PUBLISHING.md",
-      "bytes": 2095,
-      "sha256": "d87334162255bcc547c98a4f35ae1b3e8e7244de02c82900c9450ab0688d42a4"
+      "bytes": 2147,
+      "sha256": "95cba1396cd295b21f1dbf846f4f86960c610a8a7c5424700ed863a918ed8af7"
     },
     {
       "path": "docs/SPEC-OPEN-ETF-ENGINE-v0.1.md",
@@ -81,13 +81,18 @@
     },
     {
       "path": "docs/STAGE3C-ANNOUNCEMENT-PARSER.md",
-      "bytes": 5933,
-      "sha256": "fa57dbbbe61f6b4d0e08a44a661d564282eb76c5d4f659c2e8e711b72b740577"
+      "bytes": 6053,
+      "sha256": "c54b10d4f8da21a28819b0b3fbe7ef3c95c94b3458bcc04ca1509164a9c2c236"
     },
     {
       "path": "docs/STAGE4-RESULT-SEAL.md",
       "bytes": 5727,
       "sha256": "482794c02934c7f61c8e9cd6db240bb990a0f2abfc725bc8ff58c2cbb149002e"
+    },
+    {
+      "path": "docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md",
+      "bytes": 4485,
+      "sha256": "622d8fdff3b012fbf3cfc28c754ba4522c3e30ecccf5966afb218d22cc91c708"
     },
     {
       "path": "docs/dependency-audit.json",
@@ -115,9 +120,14 @@
       "sha256": "a6d240ba7aaeee5b14eef0be7b2ab4c55f92399cab67264bc0d72179eda7f3be"
     },
     {
+      "path": "src/tradecompass/announcement_sources.py",
+      "bytes": 11565,
+      "sha256": "484aa69a4be44abe589e8755fecad8ad5477e7321e37f3ea24be75a894cc62b5"
+    },
+    {
       "path": "src/tradecompass/cli.py",
-      "bytes": 9723,
-      "sha256": "a3d6b895103c02f1f6506f9afd0654b347996255acdc8904c37ea6234bc22360"
+      "bytes": 11738,
+      "sha256": "58e268f822954d4ccfb4c5ee446d1d20f8d98ec3f9e1044a93b95f9d56d0bf20"
     },
     {
       "path": "src/tradecompass/corporate_actions.py",
@@ -165,9 +175,14 @@
       "sha256": "5cc537803288f7d2f250bae8a562ce9a01ac28bedae62937a8463ef4da61c1db"
     },
     {
+      "path": "tests/test_announcement_sources_stage5.py",
+      "bytes": 7753,
+      "sha256": "46e500fb20b9e7c8810d0f5fb233de25134fb32ca7f179cfcfb25df4af22928d"
+    },
+    {
       "path": "tests/test_clean_tree.py",
-      "bytes": 5824,
-      "sha256": "c9da54d77aac9918652a85d7d965eb36e9f07bd05743b98b368c4703a757d566"
+      "bytes": 5988,
+      "sha256": "12a262f0f2fb3e308a9e759f7ab6513def89ce5f6d9756781846e8e2667809c5"
     },
     {
       "path": "tests/test_cli_stage2.py",

@@ -2,7 +2,7 @@
 
 A clean, MIT-licensed scaffold for a reproducible China-listed ETF daily backtest tool.
 
-Status: **Stage 4 clean release tree**. The shared-cash engine, hand-calculated regressions, `freeze-data / run / verify` CLI, official announcement checks, in-life share conversion position adjustments, local PDF/HTML announcement candidate extraction and HMAC result sealing / delayed public-release preparation are implemented. Cross-border ETF alignment and automatic announcement discovery are still later stages. This repository contains no strategy rules, strategy parameters, private data, reminders, broker integrations or AI decision code.
+Status: **Stage 5 clean release tree**. The shared-cash engine, hand-calculated regressions, `freeze-data / run / verify` CLI, official announcement checks, in-life share conversion position adjustments, local PDF/HTML announcement candidate extraction, announcement source verification and HMAC result sealing / delayed public-release preparation are implemented. Cross-border ETF alignment and automatic announcement discovery are still later stages. This repository contains no strategy rules, strategy parameters, private data, reminders, broker integrations or AI decision code.
 
 ## Intended workflow
 
@@ -26,6 +26,7 @@ See:
 - `docs/STAGE3B-IN-LIFE-CONVERSION.md` — in-life conversion position adjustments
 - `docs/STAGE3C-ANNOUNCEMENT-PARSER.md` — local PDF/HTML announcement structuring
 - `docs/STAGE4-RESULT-SEAL.md` — result sealing and delayed public release
+- `docs/STAGE5-ANNOUNCEMENT-SOURCE-VERIFICATION.md` — announcement source verification
 - `docs/HANDOFF.md` — repository and branch handoff notes
 - `docs/HANDOFF-PROMPT.md` — paste-ready prompt for continuing on another computer
 
@@ -36,12 +37,13 @@ tradecompass freeze-data --symbols 510300,518880 --start YYYY-MM-DD --end YYYY-M
 tradecompass run --data-manifest bundle/data_manifest.json --targets targets.csv --out results/
 tradecompass verify --bundle bundle/ --results results/
 tradecompass parse-announcements --input local.pdf --out candidates/ --source-name "..." --source-url "..."
+tradecompass verify-announcement-source --candidates candidates/announcement-candidates.json --source-dir candidates/ --trusted-host FUND_COMPANY_HOST --out candidates/source-verification.json
 tradecompass seal-results --results results/ --key-file local.key --key-id KEY-ID
 tradecompass verify-seal --results results/ --key-file local.key
 tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
 ```
 
-`freeze-data` is the only command that may access the network; all other commands are offline. `verify` checks current result hashes and recomputes outputs from the frozen bundle and the copied `targets.csv`. `parse-announcements` only produces candidates for manual review. `seal-results` uses a local key and never writes key material into the result seal; `prepare-public` only copies files allowed by the release policy.
+`freeze-data` and `verify-announcement-source --fetch` are the only commands that may access the network. The latter only contacts caller-trusted HTTPS hosts, enforces redirect, address, content-type and size guards, and never executes downloaded content. All other commands are offline. `verify` checks current result hashes and recomputes outputs from the frozen bundle and the copied `targets.csv`. `parse-announcements` only produces candidates for manual review. `verify-announcement-source` writes a deterministic report and never modifies candidates. `seal-results` uses a local key and never writes key material into the result seal; `prepare-public` only copies files allowed by the release policy.
 
 ## Non-goals
 

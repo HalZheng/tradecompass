@@ -11,9 +11,15 @@ from pathlib import Path
 from typing import Any
 
 from .announcement_parser import parse_announcement_file, write_candidate_outputs
+from .announcement_sources import (
+    BUILTIN_TRUSTED_HOSTS,
+    DEFAULT_MAX_BYTES,
+    DEFAULT_TIMEOUT,
+    verify_candidates_file,
+)
 from .data import freeze_bundle
 from .engine import PortfolioEngine
-from .io import read_json, sha256_file
+from .io import read_json, sha256_file, write_json
 from .release import prepare_public, seal_results, verify_seal
 
 
@@ -61,6 +67,31 @@ def build_parser() -> argparse.ArgumentParser:
     parse.add_argument("--source-name", required=True, help="announcement source name")
     parse.add_argument("--source-url", required=True, help="announcement source URL")
     parse.add_argument("--symbol", help="optional 6-digit ETF code override")
+
+    verify_source = subparsers.add_parser(
+        "verify-announcement-source",
+        help="verify announcement candidates against local originals and trusted hosts",
+    )
+    verify_source.add_argument("--candidates", required=True, help="candidate JSON file")
+    verify_source.add_argument(
+        "--source-dir",
+        required=True,
+        help="directory containing the local announcement files",
+    )
+    verify_source.add_argument(
+        "--trusted-host",
+        action="append",
+        default=[],
+        help="additional trusted host suffix; repeatable",
+    )
+    verify_source.add_argument(
+        "--fetch",
+        action="store_true",
+        help="download trusted HTTPS sources and compare remote hashes",
+    )
+    verify_source.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    verify_source.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
+    verify_source.add_argument("--out", required=True, help="verification report JSON")
 
     seal = subparsers.add_parser("seal-results", help="seal a result directory")
     seal.add_argument("--results", required=True)
@@ -193,6 +224,27 @@ def _parse_announcements(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _verify_announcement_source(args: argparse.Namespace) -> dict[str, Any]:
+    trusted_hosts = tuple(dict.fromkeys([*BUILTIN_TRUSTED_HOSTS, *args.trusted_host]))
+    report = verify_candidates_file(
+        args.candidates,
+        source_dir=args.source_dir,
+        trusted_hosts=trusted_hosts,
+        fetch=args.fetch,
+        timeout=args.timeout,
+        max_bytes=args.max_bytes,
+    )
+    write_json(args.out, report)
+    return {
+        "status": report["status"],
+        "command": "verify-announcement-source",
+        "candidate_count": report["candidate_count"],
+        "summary": report["summary"],
+        "fetch_enabled": report["fetch_enabled"],
+        "out": str(Path(args.out)),
+    }
+
+
 def _seal_results(args: argparse.Namespace) -> dict[str, Any]:
     return seal_results(args.results, args.key_file, args.key_id)
 
@@ -216,6 +268,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             payload = _verify(args)
         elif args.command == "parse-announcements":
             payload = _parse_announcements(args)
+        elif args.command == "verify-announcement-source":
+            payload = _verify_announcement_source(args)
         elif args.command == "seal-results":
             payload = _seal_results(args)
         elif args.command == "verify-seal":
@@ -232,7 +286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ))
         return 1
     print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
-    return 0
+    return 0 if payload.get("status") == "PASS" else 1
 
 
 if __name__ == "__main__":
