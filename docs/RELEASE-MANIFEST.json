@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "generated_at": "2026-11-27T21:34:11+08:00",
+  "generated_at": "2026-11-28T08:24:30+08:00",
   "root": "tradecompass-public",
   "note": "Allowlist clean release tree; manifest excludes itself, .git and transient caches.",
   "files": [
@@ -161,23 +161,23 @@
     },
     {
       "path": "tests/test_announcement_parser_stage3c.py",
-      "bytes": 3682,
-      "sha256": "383bc76bf86fa2b0058b0ec615fde878e4ed8118dd835a1ae982b65dda324763"
+      "bytes": 3681,
+      "sha256": "5cc537803288f7d2f250bae8a562ce9a01ac28bedae62937a8463ef4da61c1db"
     },
     {
       "path": "tests/test_clean_tree.py",
-      "bytes": 5655,
-      "sha256": "77bcf613fecd51416773dd95b0b25c994604ffa4fce9da6572c23b597ef8943c"
+      "bytes": 5824,
+      "sha256": "c9da54d77aac9918652a85d7d965eb36e9f07bd05743b98b368c4703a757d566"
     },
     {
       "path": "tests/test_cli_stage2.py",
-      "bytes": 3894,
-      "sha256": "c2e1bb4ddb9ac3c378f4fb047fc16f2b81d632aaeb8043b4dc6fb53009e513e0"
+      "bytes": 3893,
+      "sha256": "edd000442d885be94beb4204b5ee9a586d4e5e1a9bc04e41e65a13f303860896"
     },
     {
       "path": "tests/test_corporate_actions_stage3.py",
-      "bytes": 4919,
-      "sha256": "bd048e46096c3a4f83a80605019b092bd545ad2e5722d07a52d9895b76ff8c2e"
+      "bytes": 4918,
+      "sha256": "c95445cd4abc82aa0406859a905fadfac3f876bdfb052abb59bc3e7e70bdf9a0"
     },
     {
       "path": "tests/test_engine_stage1.py",
@@ -186,13 +186,13 @@
     },
     {
       "path": "tests/test_in_life_conversion_stage3b.py",
-      "bytes": 4881,
-      "sha256": "dd264b75e8b0655216259cf934c377a8479556bb91e3a64731cf79bd9fc0d3cc"
+      "bytes": 4880,
+      "sha256": "e42af7c77c2398b9ab95528fd1888c6441df0898d56c3b39ed4bc7ddee0ab59a"
     },
     {
       "path": "tests/test_release_stage4.py",
-      "bytes": 5778,
-      "sha256": "019b9f7fff22b502a8c09b3556cd1147649d7a915c94971f32765dbc57409512"
+      "bytes": 5777,
+      "sha256": "835469f8fbe2e25886c00ae97ea251e4b938d65997092a9e2a204b82f04c60e3"
     }
   ]
 }

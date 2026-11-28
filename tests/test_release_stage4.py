@@ -6,10 +6,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from tradecompass.cli import main
 from tradecompass.io import read_json, sha256_file, write_json
 from tradecompass.report import file_manifest
-
-from tradecompass.cli import main
 
 OUTPUT_NAMES = [
     "targets.csv",

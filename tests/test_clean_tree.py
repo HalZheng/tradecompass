@@ -11,7 +11,27 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 
+GENERATED_PARTS = {
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".tox",
+    ".eggs",
+}
+
 TEXT_SUFFIXES = {".py", ".md", ".toml", ".json", ".txt", ""}
+
+
+def is_generated(path: Path) -> bool:
+    return any(
+        part in GENERATED_PARTS or part.endswith(".egg-info") for part in path.parts
+    )
+
+
 FORBIDDEN_ALL_TEXT = [
     "tradecompass-private",
     "D:\\Code\\WorkSpace",
@@ -43,10 +63,7 @@ def text_files() -> list[Path]:
         if path.is_file()
         and path.suffix in TEXT_SUFFIXES
         and path.name != "test_clean_tree.py"
-        and ".pytest_cache" not in path.parts
-        and ".ruff_cache" not in path.parts
-        and "__pycache__" not in path.parts
-        and ".git" not in path.parts
+        and not is_generated(path)
     ]
 
 
@@ -91,10 +108,10 @@ def test_required_files_exist() -> None:
 def test_all_python_files_have_spdx() -> None:
     offenders = []
     for path in ROOT.rglob("*.py"):
-        if "__pycache__" in path.parts:
+        if is_generated(path):
             continue
-        first_line = path.read_text(encoding="utf-8").splitlines()[0]
-        if first_line != "# SPDX-License-Identifier: MIT":
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if not lines or lines[0] != "# SPDX-License-Identifier: MIT":
             offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, offenders
 
@@ -154,13 +171,12 @@ def test_no_legacy_directories() -> None:
 
 
 def test_package_import_and_scaffold_behavior() -> None:
-    from tradecompass.engine import PortfolioEngine
-    from tradecompass.io import sha256_file
-    from tradecompass.report import file_manifest
-
     import tradecompass
     from tradecompass.cli import build_parser
     from tradecompass.domain import AccountState
+    from tradecompass.engine import PortfolioEngine
+    from tradecompass.io import sha256_file
+    from tradecompass.report import file_manifest
 
     assert tradecompass.__version__ == "0.1.0"
     assert AccountState("DEMO", "2026-01-06", 20.0).cash_available == 20.0

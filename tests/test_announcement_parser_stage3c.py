@@ -5,10 +5,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tradecompass.io import read_json
-
 from tradecompass import announcement_parser as ap
 from tradecompass.cli import main
+from tradecompass.io import read_json
 
 DIVIDEND_HTML = """
 <html><body>
