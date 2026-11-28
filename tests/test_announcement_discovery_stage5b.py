@@ -13,6 +13,7 @@ from tradecompass.announcement_discovery import (
     discover_from_file,
     discover_from_html,
     discover_from_url,
+    discover_pages,
     download_discovered,
     extract_links,
     run_discovery,
@@ -48,6 +49,22 @@ def fake_fetcher(payload: bytes, content_type: str = "text/html"):
 def payload_fetcher(prefix: bytes = b"payload:"):
     def fetch(url, trusted_hosts, *, timeout, max_bytes):
         return prefix + url.encode(), "application/pdf"
+
+    return fetch
+
+
+def write_pages(tmp_path: Path, pages: dict[int, str]) -> str:
+    for page, html in pages.items():
+        (tmp_path / f"index-{page}.html").write_text(html, encoding="utf-8")
+    return str(tmp_path / "index-{page}.html")
+
+
+def page_fetcher(pages: dict[str, str]):
+    def fetch(url, trusted_hosts, *, timeout, max_bytes):
+        for marker, html in pages.items():
+            if marker in url:
+                return html.encode("utf-8"), "text/html"
+        raise OSError("synthetic missing page")
 
     return fetch
 
@@ -293,3 +310,156 @@ def test_cli_discover_requires_base_url_and_source_dir(tmp_path: Path, capsys) -
     ])
     assert code == 1
     assert "--source-dir is required" in capsys.readouterr().out
+
+
+PAGE_1 = """
+<a href="/disclosure/510300-2026-01-12.pdf">510300 分红公告 2026-01-12</a>
+<a href="/disclosure/510300-2026-01-10.pdf">510300 分红公告 2026-01-10</a>
+"""
+PAGE_2 = """
+<a href="https://www.sse.com.cn/disclosure/510300-2026-01-12.pdf">510300 duplicate</a>
+<a href="/disclosure/510300-2026-01-19.pdf">510300 分红公告 2026-01-19</a>
+"""
+PAGE_BASE = "https://www.sse.com.cn/disclosure/index-{page}.html"
+
+
+def test_discover_pages_merges_and_deduplicates(tmp_path: Path) -> None:
+    index = write_pages(tmp_path, {1: PAGE_1, 2: PAGE_2})
+    report = discover_pages(
+        index,
+        base_url=PAGE_BASE,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=2,
+    )
+    assert report["pages_requested"] == 2
+    assert report["pages_fetched"] == 2
+    assert report["page_errors"] == []
+    assert report["total_matched"] == 3
+    assert report["discovered_count"] == 3
+    assert [item["announcement_date"] for item in report["items"]] == [
+        "2026-01-19",
+        "2026-01-12",
+        "2026-01-10",
+    ]
+    assert report["index_label"] == "index-{page}.html"
+    assert report["index_template"] == "index-{page}.html"
+    assert str(tmp_path) not in json.dumps(report)
+
+
+def test_discover_pages_stops_on_missing_page(tmp_path: Path) -> None:
+    index = write_pages(tmp_path, {1: PAGE_1})
+    report = discover_pages(
+        index,
+        base_url=PAGE_BASE,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=3,
+    )
+    assert report["pages_fetched"] == 1
+    assert len(report["page_errors"]) == 1
+    assert report["page_errors"][0]["page"] == 2
+    assert "cannot read local index page: index-2.html" in report["page_errors"][0]["error"]
+    assert report["total_matched"] == 2
+    assert str(tmp_path) not in json.dumps(report)
+
+
+def test_discover_pages_requires_page_placeholder(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"\{page\}"):
+        discover_pages(
+            str(tmp_path / "index.html"),
+            base_url=PAGE_BASE,
+            symbol="510300",
+            trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+            max_pages=2,
+        )
+
+
+def test_discover_pages_url_template_with_fetcher() -> None:
+    report = discover_pages(
+        "https://www.sse.com.cn/disclosure/index-{page}.html",
+        base_url=None,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=2,
+        fetcher=page_fetcher({"index-1": PAGE_1, "index-2": PAGE_2}),
+    )
+    assert report["index_source_type"] == "url"
+    assert report["pages_fetched"] == 2
+    assert report["total_matched"] == 3
+    assert report["base_url"] == "https://www.sse.com.cn/disclosure/index-1.html"
+    assert report["base_host"] == "www.sse.com.cn"
+
+
+def test_discover_pages_truncates_across_pages(tmp_path: Path) -> None:
+    index = write_pages(tmp_path, {1: PAGE_1, 2: PAGE_2})
+    report = discover_pages(
+        index,
+        base_url=PAGE_BASE,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=2,
+        max_items=2,
+    )
+    assert report["total_matched"] == 3
+    assert report["discovered_count"] == 2
+    assert report["truncated"] is True
+
+
+def test_discover_pages_prefers_dated_duplicate(tmp_path: Path) -> None:
+    index = write_pages(
+        tmp_path,
+        {
+            1: '<a href="/disclosure/510300.pdf">510300 公告</a>',
+            2: (
+                '<a href="https://www.sse.com.cn/disclosure/510300.pdf">'
+                "510300 公告 2026-01-12</a>"
+            ),
+        },
+    )
+    report = discover_pages(
+        index,
+        base_url=PAGE_BASE,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=2,
+    )
+    assert report["total_matched"] == 1
+    assert report["items"][0]["announcement_date"] == "2026-01-12"
+
+
+def test_run_discovery_status_fails_on_page_error(tmp_path: Path) -> None:
+    index = write_pages(tmp_path, {1: PAGE_1})
+    report = run_discovery(
+        index,
+        base_url=PAGE_BASE,
+        symbol="510300",
+        trusted_hosts=BUILTIN_TRUSTED_HOSTS,
+        max_pages=2,
+    )
+    assert report["status"] == "FAIL"
+    assert len(report["page_errors"]) == 1
+    assert report["discovered_count"] == 2
+
+
+def test_cli_discover_pages(tmp_path: Path) -> None:
+    index = write_pages(tmp_path, {1: PAGE_1, 2: PAGE_2})
+    out = tmp_path / "discovery.json"
+    code = main([
+        "discover-announcements",
+        "--index",
+        index,
+        "--base-url",
+        PAGE_BASE,
+        "--symbol",
+        "510300",
+        "--max-pages",
+        "2",
+        "--out",
+        str(out),
+    ])
+    assert code == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["status"] == "PASS"
+    assert report["pages_fetched"] == 2
+    assert report["discovered_count"] == 3

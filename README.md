@@ -45,6 +45,8 @@ tradecompass verify-seal --results results/ --key-file local.key
 tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
 ```
 
+`--index` may contain a `{page}` placeholder; combine it with `--max-pages` and `--page-start` to walk a paginated official index, with cross-page deduplication.
+
 `freeze-data` is network-enabled. `verify-announcement-source --fetch` and `discover-announcements` (HTTPS index or `--fetch`) also access the network, only through the trusted HTTPS fetcher, which enforces redirect, address, content-type and size guards and never executes downloaded content. Local-index discovery without `--fetch` is offline. All other commands are offline. `verify` checks current result hashes and recomputes outputs from the frozen bundle and the copied `targets.csv`. `parse-announcements` only produces candidates for manual review. `discover-announcements` only lists or downloads index links; run `verify-announcement-source` before parsing downloaded files. `verify-announcement-source` writes a deterministic report and never modifies candidates. `seal-results` uses a local key and never writes key material into the result seal; `prepare-public` only copies files allowed by the release policy.
 
 ## Non-goals

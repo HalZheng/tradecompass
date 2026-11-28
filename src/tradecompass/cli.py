@@ -118,6 +118,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     discover.add_argument("--max-items", type=int, default=DEFAULT_MAX_ITEMS)
     discover.add_argument(
+        "--max-pages",
+        type=int,
+        default=1,
+        help="maximum index pages to request; --index must contain {page}",
+    )
+    discover.add_argument(
+        "--page-start",
+        type=int,
+        default=1,
+        help="first page number when --index contains {page}",
+    )
+    discover.add_argument(
         "--fetch",
         action="store_true",
         help="download discovered links through the trusted HTTPS fetcher",
@@ -296,6 +308,8 @@ def _discover_announcements(args: argparse.Namespace) -> dict[str, Any]:
         keywords=tuple(args.keyword),
         trusted_hosts=trusted_hosts,
         max_items=args.max_items,
+        max_pages=args.max_pages,
+        page_start=args.page_start,
         fetch=args.fetch,
         source_dir=args.source_dir,
         timeout=args.timeout,
@@ -307,6 +321,8 @@ def _discover_announcements(args: argparse.Namespace) -> dict[str, Any]:
         "status": report["status"],
         "command": "discover-announcements",
         "discovered_count": report["discovered_count"],
+        "pages_fetched": report["pages_fetched"],
+        "page_error_count": len(report["page_errors"]),
         "truncated": report["truncated"],
         "fetch_enabled": report["fetch_enabled"],
         "download_failures": report["download_failures"],

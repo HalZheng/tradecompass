@@ -105,23 +105,14 @@ def _match_reasons(
     return reasons
 
 
-def discover_from_html(
+def _discover_items(
     html: str,
     *,
-    index_source_type: str,
-    index_label: str,
     base_url: str,
     symbol: str,
-    keywords: Sequence[str] = (),
+    keywords: Sequence[str],
     trusted_hosts: Sequence[str],
-    max_items: int = DEFAULT_MAX_ITEMS,
-) -> dict[str, Any]:
-    if index_source_type not in {"local", "url"}:
-        raise ValueError("index_source_type must be 'local' or 'url'")
-    if not index_label:
-        raise ValueError("index_label must not be empty")
-    if max_items < 1:
-        raise ValueError("max_items must be positive")
+) -> tuple[list[dict[str, Any]], int, str]:
     base_host = validate_source_url(base_url, trusted_hosts)
     items: list[dict[str, Any]] = []
     ignored = 0
@@ -150,19 +141,54 @@ def discover_from_html(
         ),
         reverse=True,
     )
-    truncated = len(items) > max_items
+    return items, ignored, base_host
+
+
+def discover_from_html(
+    html: str,
+    *,
+    index_source_type: str,
+    index_label: str,
+    base_url: str,
+    symbol: str,
+    keywords: Sequence[str] = (),
+    trusted_hosts: Sequence[str],
+    max_items: int = DEFAULT_MAX_ITEMS,
+) -> dict[str, Any]:
+    if index_source_type not in {"local", "url"}:
+        raise ValueError("index_source_type must be 'local' or 'url'")
+    if not index_label:
+        raise ValueError("index_label must not be empty")
+    if max_items < 1:
+        raise ValueError("max_items must be positive")
+    items, ignored, base_host = _discover_items(
+        html,
+        base_url=base_url,
+        symbol=symbol,
+        keywords=keywords,
+        trusted_hosts=trusted_hosts,
+    )
+    total_matched = len(items)
+    truncated = total_matched > max_items
     items = items[:max_items]
     return {
         "schema_version": SCHEMA_VERSION,
         "index_source_type": index_source_type,
         "index_label": index_label,
+        "index_template": "",
         "base_url": base_url,
         "base_host": base_host,
         "symbol": symbol,
         "keywords": [keyword.strip() for keyword in keywords if keyword.strip()],
         "discovered_count": len(items),
+        "total_matched": total_matched,
         "truncated": truncated,
         "ignored_count": ignored,
+        "pages_requested": 1,
+        "pages_fetched": 1,
+        "page_start": 1,
+        "page_summaries": [],
+        "page_errors": [],
         "items": items,
     }
 
@@ -176,17 +202,16 @@ def discover_from_file(
     trusted_hosts: Sequence[str],
     max_items: int = DEFAULT_MAX_ITEMS,
 ) -> dict[str, Any]:
-    source = Path(path)
-    html = source.read_text(encoding="utf-8", errors="ignore")
-    return discover_from_html(
-        html,
-        index_source_type="local",
-        index_label=source.name,
+    return discover_pages(
+        str(path),
         base_url=base_url,
         symbol=symbol,
         keywords=keywords,
         trusted_hosts=trusted_hosts,
         max_items=max_items,
+        max_pages=1,
+        page_start=1,
+        raise_on_error=True,
     )
 
 
@@ -201,23 +226,150 @@ def discover_from_url(
     timeout: float = DEFAULT_TIMEOUT,
     max_bytes: int = DEFAULT_MAX_BYTES,
 ) -> dict[str, Any]:
-    payload, content_type = (fetcher or fetch_source_bytes)(
-        url, trusted_hosts, timeout=timeout, max_bytes=max_bytes
-    )
-    if content_type not in INDEX_CONTENT_TYPES:
-        raise SourceVerificationError(
-            f"index content type is not HTML or text: {content_type}"
-        )
-    return discover_from_html(
-        payload.decode("utf-8", errors="ignore"),
-        index_source_type="url",
-        index_label=url,
+    return discover_pages(
+        url,
         base_url=url,
         symbol=symbol,
         keywords=keywords,
         trusted_hosts=trusted_hosts,
         max_items=max_items,
+        max_pages=1,
+        page_start=1,
+        raise_on_error=True,
+        fetcher=fetcher,
+        timeout=timeout,
+        max_bytes=max_bytes,
     )
+
+
+def _report_host(url: str, trusted_hosts: Sequence[str]) -> str:
+    try:
+        return validate_source_url(url, trusted_hosts)
+    except SourceVerificationError:
+        return ""
+
+
+def discover_pages(
+    index: str,
+    *,
+    base_url: str | None,
+    symbol: str,
+    keywords: Sequence[str] = (),
+    trusted_hosts: Sequence[str],
+    max_items: int = DEFAULT_MAX_ITEMS,
+    max_pages: int = 1,
+    page_start: int = 1,
+    raise_on_error: bool = False,
+    fetcher: Fetcher | None = None,
+    timeout: float = DEFAULT_TIMEOUT,
+    max_bytes: int = DEFAULT_MAX_BYTES,
+) -> dict[str, Any]:
+    if max_items < 1:
+        raise ValueError("max_items must be positive")
+    if max_pages < 1:
+        raise ValueError("max_pages must be positive")
+    if page_start < 1:
+        raise ValueError("page_start must be positive")
+    is_url = urlsplit(index).scheme in {"http", "https"}
+    has_page = "{page}" in index
+    if max_pages > 1 and not has_page:
+        raise ValueError("index must contain '{page}' when max_pages > 1")
+    if not is_url and not base_url:
+        raise ValueError("base_url is required when the index is a local file")
+
+    merged: dict[str, dict[str, Any]] = {}
+    summaries: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    pages_fetched = 0
+    ignored_total = 0
+    for offset in range(max_pages):
+        page = page_start + offset
+        page_ref = index.replace("{page}", str(page)) if has_page else index
+        page_base = base_url
+        if page_base and "{page}" in page_base:
+            page_base = page_base.replace("{page}", str(page))
+        try:
+            if is_url:
+                payload, content_type = (fetcher or fetch_source_bytes)(
+                    page_ref,
+                    trusted_hosts,
+                    timeout=timeout,
+                    max_bytes=max_bytes,
+                )
+                if content_type not in INDEX_CONTENT_TYPES:
+                    raise SourceVerificationError(
+                        f"index content type is not HTML or text: {content_type}"
+                    )
+                html = payload.decode("utf-8", errors="ignore")
+                effective_base = page_base or page_ref
+            else:
+                html = Path(page_ref).read_text(encoding="utf-8", errors="ignore")
+                effective_base = page_base
+            items, ignored, _ = _discover_items(
+                html,
+                base_url=effective_base,
+                symbol=symbol,
+                keywords=keywords,
+                trusted_hosts=trusted_hosts,
+            )
+        except Exception as exc:  # noqa: BLE001
+            if raise_on_error:
+                raise
+            if is_url:
+                message = str(exc)
+            else:
+                message = f"cannot read local index page: {Path(page_ref).name}"
+            errors.append({"page": page, "error": message})
+            break
+        pages_fetched += 1
+        ignored_total += ignored
+        summaries.append({
+            "page": page,
+            "discovered_count": len(items),
+            "ignored_count": ignored,
+        })
+        for item in items:
+            existing = merged.get(item["source_url"])
+            if existing is None or (
+                not existing["announcement_date"] and item["announcement_date"]
+            ):
+                merged[item["source_url"]] = item
+
+    all_items = list(merged.values())
+    all_items.sort(
+        key=lambda item: (
+            item["announcement_date"],
+            item["title"],
+            item["source_url"],
+        ),
+        reverse=True,
+    )
+    total_matched = len(all_items)
+    truncated = total_matched > max_items
+    items = all_items[:max_items]
+    report_base = base_url or (
+        index.replace("{page}", str(page_start)) if is_url else ""
+    )
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "index_source_type": "url" if is_url else "local",
+        "index_label": index if is_url else Path(index).name,
+        "index_template": (index if is_url else Path(index).name) if has_page else "",
+        "base_url": report_base,
+        "base_host": _report_host(report_base, trusted_hosts) if report_base else "",
+        "symbol": symbol,
+        "keywords": [keyword.strip() for keyword in keywords if keyword.strip()],
+        "discovered_count": len(items),
+        "total_matched": total_matched,
+        "truncated": truncated,
+        "ignored_count": ignored_total,
+        "pages_requested": max_pages,
+        "pages_fetched": pages_fetched,
+        "page_start": page_start,
+        "page_summaries": summaries,
+        "page_errors": errors,
+        "items": items,
+    }
 
 
 def discover(
@@ -228,30 +380,24 @@ def discover(
     keywords: Sequence[str] = (),
     trusted_hosts: Sequence[str],
     max_items: int = DEFAULT_MAX_ITEMS,
+    max_pages: int = 1,
+    page_start: int = 1,
     fetcher: Fetcher | None = None,
     timeout: float = DEFAULT_TIMEOUT,
     max_bytes: int = DEFAULT_MAX_BYTES,
 ) -> dict[str, Any]:
-    if urlsplit(index).scheme in {"http", "https"}:
-        return discover_from_url(
-            index,
-            symbol=symbol,
-            keywords=keywords,
-            trusted_hosts=trusted_hosts,
-            max_items=max_items,
-            fetcher=fetcher,
-            timeout=timeout,
-            max_bytes=max_bytes,
-        )
-    if not base_url:
-        raise ValueError("base_url is required when the index is a local file")
-    return discover_from_file(
+    return discover_pages(
         index,
         base_url=base_url,
         symbol=symbol,
         keywords=keywords,
         trusted_hosts=trusted_hosts,
         max_items=max_items,
+        max_pages=max_pages,
+        page_start=page_start,
+        fetcher=fetcher,
+        timeout=timeout,
+        max_bytes=max_bytes,
     )
 
 
@@ -322,6 +468,8 @@ def run_discovery(
     keywords: Sequence[str] = (),
     trusted_hosts: Sequence[str],
     max_items: int = DEFAULT_MAX_ITEMS,
+    max_pages: int = 1,
+    page_start: int = 1,
     fetch: bool = False,
     source_dir: str | Path | None = None,
     fetcher: Fetcher | None = None,
@@ -337,6 +485,8 @@ def run_discovery(
         keywords=keywords,
         trusted_hosts=trusted_hosts,
         max_items=max_items,
+        max_pages=max_pages,
+        page_start=page_start,
         fetcher=fetcher,
         timeout=timeout,
         max_bytes=max_bytes,
@@ -369,7 +519,11 @@ def run_discovery(
                 "download_status": "not_requested",
                 "download_error": "",
             })
-    report["status"] = "PASS" if report["download_failures"] == 0 else "FAIL"
+    report["status"] = (
+        "PASS"
+        if not report["page_errors"] and report["download_failures"] == 0
+        else "FAIL"
+    )
     return report
 
 

@@ -46,7 +46,7 @@ Windows 使用 `.venv/Scripts/python`；macOS/Linux 使用 `.venv/bin/python`。
 | Stage 3c | 本地 PDF/HTML/TXT 公告候选结构化，`parse-announcements` |
 | Stage 4 | HMAC-SHA256 结果封条、`verify-seal`、延迟公开/聚合披露 |
 | Stage 5 | 公告候选来源核验、可信 HTTPS 主机、可选远端哈希比对 |
-| Stage 5b | 公告索引发现、代码/关键词过滤、可选下载与来源哈希 |
+| Stage 5b | 公告索引发现（含 `{page}` 分页）、代码/关键词过滤、可选下载与来源哈希 |
 
 关键文档：
 
@@ -73,7 +73,7 @@ tradecompass run --data-manifest bundle/data_manifest.json --targets targets.csv
 tradecompass verify --bundle bundle/ --results results/
 tradecompass parse-announcements --input local.pdf --out candidates/ --source-name "..." --source-url "..."
 tradecompass verify-announcement-source --candidates candidates/announcement-candidates.json --source-dir candidates/ --trusted-host FUND_COMPANY_HOST --out candidates/source-verification.json
-tradecompass discover-announcements --index https://www.sse.com.cn/disclosure/index.html --symbol 510300 --out candidates/discovery.json
+tradecompass discover-announcements --index "https://www.sse.com.cn/disclosure/index-{page}.html" --symbol 510300 --max-pages 3 --out candidates/discovery.json
 tradecompass seal-results --results results/ --key-file local.key --key-id KEY-ID
 tradecompass verify-seal --results results/ --key-file local.key
 tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY-MM-DD --out public/
@@ -90,11 +90,11 @@ tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY
 .venv/Scripts/python -m ruff check src tests
 ```
 
-`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 59 passed、ruff 通过、发布清单 44 文件一致。
+`docs/RELEASE-MANIFEST.json` 应与工作树一致：无缺失文件、无额外文件、无哈希不一致。最终验收时 `pytest` 67 passed、ruff 通过、发布清单 44 文件一致。
 
 ## 6. 未完成事项
 
-- 公告自动发现：通用索引发现已完成（Stage 5b），站点专用适配器、分页遍历与搜索入口仍待做；
+- 公告自动发现：通用索引发现与 `{page}` 分页已完成（Stage 5b），站点专用适配器、跨站点分页差异与搜索入口仍待做；
 - 513100 等跨境 ETF 的时差、汇率、净值/IOPV、折溢价可靠历史对齐；
 - 非对称公钥签名、密钥轮换/吊销、可信时间戳；
 - 多账户、盘中撮合、真实成交量参与率；
