@@ -43,7 +43,7 @@
 | `close_raw` | decimal | 是 | 信号日不复权收盘价；无有效行情则空 |
 | `position_value` | decimal | 是 | `shares × close_raw`；无行情时按冻结估值规则另标，不填造价格 |
 | `cash_available` | decimal | 是 | 下一开盘可用于下单的现金，不含未发放分红 |
-| `cash_pending_settlement` | decimal | 是 | 已宣告但未到现金发放日的分红；不得用于成交 |
+| `cash_pending_settlement` | decimal | 是 | 已宣告但未到现金发放日的分红；在除息日收盘确认，避免与含息收盘价重复计入；不得用于成交 |
 | `equity_total` | decimal | 是 | `cash_available + cash_pending_settlement + 所有持仓市值` |
 | `current_weight` | decimal | 是 | 该标的持仓市值 / `equity_total` |
 | `listed` | bool | 是 | 该日是否已完成上市；上市前不得有可交易业绩 |
@@ -54,6 +54,7 @@
 约束：
 
 - `cash_available ≥ 0`；`cash_pending_settlement ≥ 0`；`equity_total > 0`。
+- 现金分红的份额资格在**权益登记日收盘**确定；应收现金在**除息日收盘**进入 `cash_pending_settlement`，发放日转入 `cash_available`。登记日不得同时按含息收盘价持仓和计入 pending，否则权益会重复计算。
 - `data_quality_flag != ok` 时，公开工具不得在对应缺失/停牌日生成可成交价格。
 - 该快照只能使用 `as_of_date` 当日及之前已发布/已可用的数据。
 

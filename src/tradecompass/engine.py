@@ -215,10 +215,19 @@ class PortfolioEngine:
                 raise ValueError(f"no calendar session for dividend payment {payment_date}")
             if row["record_date"] not in self.calendar_index:
                 raise ValueError(f"dividend record date not in calendar: {row['record_date']}")
+            ex_session = next(
+                (day for day in self.calendar if day >= row["ex_date"]),
+                None,
+            )
+            if ex_session is None:
+                raise ValueError(f"no calendar session for dividend ex-date {row['ex_date']}")
+            if row["record_date"] > ex_session:
+                raise ValueError("dividend record date must not be after ex-date")
             events.append(DividendEvent(
                 symbol=row["symbol"],
                 record_date=row["record_date"],
                 ex_date=row["ex_date"],
+                ex_session=ex_session,
                 cash_payment_date=payment_date,
                 cash_per_share=_as_float(row.get("cash_per_share")),
                 payment_session=payment_session,
@@ -643,6 +652,7 @@ class PortfolioEngine:
         last_close: dict[str, float] = {}
         last_buy_date: dict[str, str] = {}
         entitlements: dict[str, float] = defaultdict(float)
+        declared: dict[str, list[tuple[float, str]]] = defaultdict(list)
         pending_by_effective: dict[str, list[_PendingOrder]] = defaultdict(list)
         deferred_sells: list[Order] = []
         fills: list[Fill] = []
@@ -706,7 +716,12 @@ class PortfolioEngine:
             for event in self.dividends:
                 if event.record_date == day:
                     amount = positions.get(event.symbol, 0) * event.cash_per_share
-                    entitlements[event.payment_session] += amount
+                    if amount:
+                        declared[event.ex_session].append(
+                            (amount, event.payment_session)
+                        )
+            for amount, payment_session in declared.pop(day, []):
+                entitlements[payment_session] += amount
             pending_cash = sum(entitlements.values())
 
             for (bar_day, symbol), bar in self.bars.items():

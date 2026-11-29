@@ -254,8 +254,8 @@ def test_one_word_limit_up_blocks_buy(tmp_path: Path) -> None:
 def test_dividend_cash_moves_from_pending_to_available(tmp_path: Path) -> None:
     prices = [
         price_row("2026-01-05", "510300", 10.0),
-        price_row("2026-01-06", "510300", 10.0),
-        price_row("2026-01-07", "510300", 10.0),
+        price_row("2026-01-06", "510300", 9.5),
+        price_row("2026-01-07", "510300", 9.5),
     ]
     dividends = [{
         "symbol": "510300",
@@ -274,12 +274,14 @@ def test_dividend_cash_moves_from_pending_to_available(tmp_path: Path) -> None:
     result = PortfolioEngine(manifest_path, targets_path).run()
 
     assert result.fills == ()
-    assert result.equity[0].equity == 1150.0
-    assert result.equity[0].cash_pending_settlement == 50.0
+    assert result.equity[0].equity == 1100.0
+    assert result.equity[0].cash_pending_settlement == 0.0
     assert result.equity[1].cash_available == 100.0
+    assert result.equity[1].cash_pending_settlement == 50.0
+    assert result.equity[1].equity == 1100.0
     assert result.equity[2].cash_available == 150.0
     assert result.equity[2].cash_pending_settlement == 0.0
-    assert result.equity[2].equity == 1150.0
+    assert result.equity[2].equity == 1100.0
 
 
 def test_calendar_gap_has_no_fabricated_fill(tmp_path: Path) -> None:

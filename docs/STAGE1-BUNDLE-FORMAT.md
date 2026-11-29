@@ -63,7 +63,8 @@ One row per cash dividend event:
 | `cash_payment_date` | announced payment date |
 | `cash_per_share` | cash per held share |
 
-Cash enters `cash_pending_settlement` on the record-date close and moves to
+Entitlement is fixed at the record-date close (shares held at that close).
+Cash enters `cash_pending_settlement` on the ex-date close and moves to
 `cash_available` on the first calendar session on or after the payment date.
 It is never also counted through an adjusted-price series.
 

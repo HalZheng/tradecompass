@@ -41,6 +41,7 @@ class DividendEvent:
     symbol: str
     record_date: str
     ex_date: str
+    ex_session: str
     cash_payment_date: str
     cash_per_share: float
     payment_session: str
