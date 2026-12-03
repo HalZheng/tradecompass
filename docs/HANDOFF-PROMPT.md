@@ -7,14 +7,14 @@
 
 背景：
 - 仓库地址：https://github.com/HalZheng/tradecompass
-- 工作分支：clean-main
+- 工作分支：main（当前唯一分支）
 - 干净 root commit：a6029addbd320c5b3420a87a8dcace4f9d6bbf9a
 - 该分支是 allowlist 生成的干净公开工具树，策略闭源、工具开源；禁止引入策略规则源码、信号实现、策略参数、阈值、私有数据、真实持仓、券商对账单、提醒代码或 .workbuddy/ 目录。
-- 旧 main 分支仍在远端且含旧历史，不要合并到 clean-main，也不要把含旧历史的仓库直接设为 public。
+- 配套私有仓（main，由仓库所有者单独提供）存放账户数据与 research/ 研究代码；两仓应为兄弟目录。
 
 请先执行：
-1. git clone --branch clean-main https://github.com/HalZheng/tradecompass tradecompass-public
-2. 进入 tradecompass-public，检查 git status、git log -1、当前分支是否 clean-main。
+1. git clone https://github.com/HalZheng/tradecompass tradecompass
+2. 进入 tradecompass，检查 git status、git log -1、当前分支是否 main。
 3. 阅读 docs/HANDOFF.md、docs/DECISION.md、docs/PUBLISHING.md、docs/SPEC-OPEN-ETF-ENGINE-v0.1.md、docs/RELEASE-MANIFEST.json。
 4. 建立 Python 3.12 虚拟环境，安装 .[dev,announcements]，复跑 pytest -q、ruff check src tests，并校验 docs/RELEASE-MANIFEST.json 与工作树文件哈希一致。
 5. 汇报当前 Stage 5b 已完成内容、测试/静态检查结果、以及仓库中仍存在的未完成事项。

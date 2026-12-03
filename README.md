@@ -2,6 +2,23 @@
 
 A clean, MIT-licensed scaffold for a reproducible China-listed ETF daily backtest tool.
 
+## Repository map
+
+This repository is the **public execution engine only**. It contains no strategy
+rules, parameters, holdings, account data or reminders. The companion private
+repository (`main`, access controlled by the owner) contains the account data and
+the `research/` research project. Clone the two repositories as siblings:
+
+```text
+Documents\
+├── tradecompass\   this repository, main: execution engine
+└── <private-repo>\ private clone, main: account data + research\
+```
+
+The research code imports this engine as the `tradecompass` package, so the
+sibling layout is required. Start with the private repository README and its
+`research/docs/BOOTSTRAP-AGENT.md` for the full setup.
+
 Status: **Stage 5b clean release tree**. The shared-cash engine, hand-calculated regressions, `freeze-data / run / verify` CLI, official announcement checks, in-life share conversion position adjustments, local PDF/HTML announcement candidate extraction, official announcement index discovery, announcement source verification and HMAC result sealing / delayed public-release preparation are implemented. Cross-border ETF alignment and automatic announcement discovery are still later stages. This repository contains no strategy rules, strategy parameters, private data, reminders, broker integrations or AI decision code.
 
 ## Intended workflow

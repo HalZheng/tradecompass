@@ -1,26 +1,25 @@
 # TradeCompass 干净工具树交接
 
-- 交接日期：2026-11-27（Stage 5 更新：2026-11-28）
+- 交接日期：2026-11-27（Stage 5 更新：2026-11-28；分支收敛：2026-12-03）
 - 仓库地址：`https://github.com/HalZheng/tradecompass`
-- 干净分支：`clean-main`
+- 分支：`main`（当前唯一分支）
 - 干净 root commit：`a6029addbd320c5b3420a87a8dcace4f9d6bbf9a`
 - 状态：Stage 5b，公告索引发现与候选来源核验已完成；站点专用适配器仍待做。
 
 ## 1. 重要边界
 
-本项目复用旧的 TradeCompass 仓库地址，但**不复用旧 `main` 历史**：
+本仓库是**公开执行引擎**，`main` 是 allowlist 干净发布树：
 
-- `clean-main` 是 allowlist 干净发布树的全新 root commit；
-- 旧 `main` 分支仍保留在远端，历史提交可能含旧策略/研究文件；
-- 若未来要把仓库整体公开，必须先处理旧分支、旧提交与默认分支；不要直接把含旧 `main` 历史的仓库设为 public；
+- `main` 是从全新 root commit 开始的干净树；2026-12-03 已用它替换旧的 `main`，旧 plan 线只保留在本地归档，不再在远端；
 - 本工具开源，策略闭源：公开树不得加入策略规则源码、信号实现、策略参数、阈值、私有数据、持仓、券商对账单或提醒代码；
-- `clean-main` 不包含 `.workbuddy/`、旧 git 对象、临时缓存、本地密钥或真实持仓。
+- `main` 不包含 `.workbuddy/`、旧 git 对象、临时缓存、本地密钥或真实持仓；
+- 配套私有仓（`main`，由仓库所有者单独提供）存放账户数据与 `research/` 研究代码；两仓必须是兄弟目录。
 
 ## 2. 换电脑后如何开始
 
 ```text
-git clone --branch clean-main https://github.com/HalZheng/tradecompass tradecompass-public
-cd tradecompass-public
+git clone https://github.com/HalZheng/tradecompass tradecompass
+cd tradecompass
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev,announcements]"
 .venv/Scripts/python -m pytest -q
@@ -103,7 +102,7 @@ tradecompass prepare-public --results results/ --policy policy.json --as-of YYYY
 ## 7. 不要再做的事
 
 - 不要把旧工作区整目录复制到干净树；
-- 不要从旧 `main` 合并历史到 `clean-main`；
+- 不要把旧 plan 线的历史合并进 `main`（旧历史只保留在本地归档）；
 - 不要提交 `.workbuddy/`、临时输出、密钥文件、真实持仓或私有策略代码；
 - 不要把 `targets.csv` 在真样本外期自动公开；
 - 不要在结果不可靠时验证跨境折溢价过滤；

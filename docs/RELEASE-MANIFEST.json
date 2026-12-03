@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "generated_at": "2026-11-28T10:49:45+08:00",
-  "root": "tradecompass-public",
+  "root": "tradecompass",
   "note": "Allowlist clean release tree; manifest excludes itself, .git and transient caches.",
   "files": [
     {
